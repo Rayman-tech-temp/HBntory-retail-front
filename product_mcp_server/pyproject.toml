@@ -5,6 +5,6 @@ description = "MCP server for the HBntory product API"
 requires-python = ">=3.11"
 
 dependencies = [
-    "mcp",
+    "mcp>=2,<3",
     "httpx",
 ]
