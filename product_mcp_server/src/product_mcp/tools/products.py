@@ -1,26 +1,22 @@
 """placeholder imoprt"""
+from product_mcp.clients.product_api import ProductAPI
 from typing import Any
+import httpx
+
+api = ProductAPI()
 
 
-PRODUCTS: list[dict[str, Any]] = [ #PLACEHOLDER UNTIL API IS FINISHED
-    {
-        "id": 1,
-        "title": "Placeholder Item",
-        "category": "Placeholder category",
-        "price": 1.99,
-    }
-]
-
-
-def list_products() -> list[dict[str, Any]]:
+async def list_products() -> list[dict[str, Any]]:
     """Return the placeholder products"""
-    return PRODUCTS
+    result = await api.list_products()
+    return result["products"]
 
 
-def get_product(product_id: int) -> dict[str, Any]:
+async def get_product(product_id: int) -> dict[str, Any]:
     """Return placeholder product ID"""
-    for product in PRODUCTS:
-        if product["id"] == product_id:
-            return product
-
-    return {"error": "Product not found"}
+    try:
+        return await api.get_product(product_id)
+    except httpx.HTTPStatusError as error:
+        if error.response.status_code == 404:
+            return {"error": "Product not found"}
+        raise
