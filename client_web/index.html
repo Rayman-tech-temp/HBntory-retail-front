@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HBntory | Product Assistant</title>
+
+    <link rel="stylesheet" href="/client-assets/css/style.css">
+    
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header class="header">
+            <h1>HBntory</h1>
+            <p>Product & Inventory Assistant</p>
+
+            <a href="/login" class="staff-login">Staff Login</a>
+        </header>
+
+        <section class="search-card">
+            <h2>How can we help you?</h2>
+            <p>Ask us about products and stock availability across our branches.</p>
+
+            <form id="query-form">
+                <textarea
+                    id="question"
+                    placeholder="e.g. Which branch has stock of product X?"
+                    required
+                ></textarea>
+
+                <button type="submit">Ask Question</button>
+            </form>
+        </section>
+
+        <section class="response-card" aria-live="polite">
+            <h3>Response</h3>
+            <p id="response">Your answer will appear here.</p>
+        </section>
+
+        <p id="loading" hidden>Processing your question...</p>
+        <p id="error" role="alert" hidden></p>
+
+        <footer>
+            HBntory &copy; 2026. All rights reserved.
+        </footer>
+
+    </main>
+
+    <script src="/client-assets/js/client.js"></script>
+
+</body>
+</html>
