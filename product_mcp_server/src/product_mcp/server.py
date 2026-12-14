@@ -4,7 +4,7 @@ from product_mcp.tools.products import get_product, list_products
 
 
 server = MCPServer(
-    name="HBnstory Product Server",
+    name="HBntory Product Server",
     version="0.1.0",
 )
 
