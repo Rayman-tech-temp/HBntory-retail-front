@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBntory | Backoffice</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login_style.css') }}">
+</head>
+
+<body>
+
+    <main class="login-container">
+        <section class="login-card">
+
+            <header class="login-header">
+                <h1>HBntory</h1>
+                <p>Backoffice Portal</p>
+            </header>
+
+            <h2>Welcome back</h2>
+            <p class="subtitle">Sign in to your inventory management system.</p>
+
+            {% if error %}
+                <div class="error-message" role="alert">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="form-group">
+                    <label for="name">Username</label>
+                    <input type="text" id="name" name="name"
+                           placeholder="Enter your username"
+                           autocomplete="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password"
+                           placeholder="Enter your password"
+                           autocomplete="current-password" required>
+                </div>
+
+                <button type="submit">Sign In</button>
+            </form>
+
+            <footer class="login-footer">
+                HBntory &copy; 2026. All rights reserved.
+            </footer>
+
+        </section>
+    </main>
+
+</body>
+</html>

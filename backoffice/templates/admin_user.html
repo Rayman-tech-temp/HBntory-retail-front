@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HBntory | Admin Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h1>HBntory</h1>
+            <p class="sidebar-subtitle">Backoffice Portal</p>
+
+            <nav>
+                <a href="#" class="active">User Management</a>
+            </nav>
+
+            <a href="/" class="logout">Logout</a>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <header class="top-header">
+                <div>
+                    <h2>Admin Dashboard</h2>
+                    <p>Manage users and branch assignments.</p>
+                </div>
+
+                <span class="admin-label">Administrator</span>
+            </header>
+
+            <!-- Summary cards -->
+            <section class="summary">
+                <div class="summary-card">
+                    <h3>Total Users</h3>
+                    <p>12</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Active Users</h3>
+                    <p>To be added later</p>
+                </div>
+            </section>
+
+            <!-- User management -->
+            <section class="user-section">
+
+                <div class="section-header">
+                    <div>
+                        <h2>User Management</h2>
+                        <p>View and manage registered users.</p>
+                    </div>
+
+                    <button type="button">+ Add User</button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Branch</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>To be added later</td>
+                                <td>To be added later</td>
+                                <td>To be added later</td>
+                                <td><span class="status active-status">To be added later</span></td>
+                                <td><button class="edit-button" type="button">Edit (To be added later)</button></td>
+                            </tr>
+
+                            <tr>
+                                <td>To be added later</td>
+                                <td>To be added later</td>
+                                <td>To be added later</td>
+                                <td><span class="status active-status">To be added later</span></td>
+                                <td><button class="edit-button" type="button">Edit (To be added later)</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
