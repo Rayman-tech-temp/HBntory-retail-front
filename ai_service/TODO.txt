@@ -1,1 +1,7 @@
-what i need to do PLACE HOLDER
+- [ ] Test MCP tool discovery
+- [ ] Implement MCP tool calls
+- [ ] Send MCP tools to Ollama
+- [ ] Handle Ollama tool calls
+- [ ] Return final model response
+- [ ] Add /ask endpoint
+- [ ] Test end-to-end question
