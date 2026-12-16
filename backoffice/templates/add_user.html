@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HBntory | Add User</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <main class="main-content">
+
+            <header class="top-header">
+                <div>
+                    <h2>Add User</h2>
+                    <p>Create a new Common User account.</p>
+                </div>
+            </header>
+
+            <section class="user-section">
+
+                <form method="POST">
+                    
+                    {% if error %}
+                        <p class="error">{{ error }}</p>
+                    {% endif %}
+
+                    <div>
+                        <label for="name">Username</label>
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label for="branch_id">Assigned Branch</label>
+
+                        <select
+                            id="branch_id"
+                            name="branch_id"
+                            required
+                        >
+                            <option value="">Select a branch</option>
+
+                            {% for branch in branches %}
+                                <option value="{{ branch.branch_id }}">
+                                    {{ branch.address }}, {{ branch.postcode }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <button type="submit">Create User</button>
+
+                    <a href="{{ url_for('admin_dashboard') }}">
+                        Cancel
+                    </a>
+
+                </form>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

@@ -1,6 +1,6 @@
 import os
-
 import requests
+
 from flask import (
     Flask,
     render_template,
@@ -107,7 +107,31 @@ def client_assets(filename):
 @login_required
 @role_required("admin")
 def admin_dashboard():
-    return render_template("admin_user.html")
+    # Retrieve users and their employee and branch information.
+    users = db.session.query(
+        User,
+        Employee,
+        Branch
+    ).outerjoin(
+        Employee,
+        User.user_id == Employee.user_id
+    ).outerjoin(
+        Branch,
+        Employee.branch_id == Branch.branch_id
+    ).all()
+
+    # Count all registered users.
+    total_users = User.query.count()
+
+    # Count users whose accounts are active.
+    active_users = User.query.filter_by(active=True).count()
+
+    return render_template(
+        "admin_user.html",
+        users=users,
+        total_users=total_users,
+        active_users=active_users
+    )
 
 
 @app.route("/common/users/dashboard")
