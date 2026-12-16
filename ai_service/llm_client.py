@@ -1,8 +1,13 @@
+import os
+
 import httpx
 
 
-OLLAMA_URL = "http://localhost:11434/api/chat"
-MODEL_NAME = "qwen3.5:4b"
+OLLAMA_URL = os.getenv(
+    "OLLAMA_URL",
+    "http://localhost:11434/api/chat",
+)
+MODEL_NAME = os.getenv("MODEL_NAME", "qwen3.5:4b")
 
 
 async def ask_model(messages: list[dict], tools: list[dict] | None = None,) -> dict:

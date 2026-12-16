@@ -32,34 +32,50 @@ services:
         timeout: 10s
         retries: 6
 
-#PLACE HOLDER of MCP Attributes Docker YaML file provides a container
-  mcp-server:
-    build:
-    context : .
-        dockerfile
-    ports:
-    environment:
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
-      interval: 30s
-      timeout: 10s
-      retries: 4
-      start_period: 40s
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 512M
-        reservations:
-          cpus: '0.25'
-          memory: 128M
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+ai-service:
+  build:
+    context:
+    dockerfile: ai_service/Dockerfile
+  ports:
+    - "8000:8000"
+  environment:
+    OLLAMA_URL: http://host.docker.internal:11434/api/chat
+    MODEL_NAME qwen3.5:4b
+    CLIENT_ORIGIN: http://127.0.0.1:8080
+    extra_hosts:
+      -"host.docker.internal:host-gateway"
     networks:
-      - mcp-network
+      - backend_network
+    restart: unless-stopped
+
+#PLACE HOLDER of MCP Attributes Docker YaML file provides a container
+  # # mcp-server:
+  #   build:
+  #   context : .
+  #       dockerfile
+  #   ports:
+  #   environment:
+  #   healthcheck:
+  #     test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 4
+  #     start_period: 40s
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         cpus: '1.0'
+  #         memory: 512M
+  #       reservations:
+  #         cpus: '0.25'
+  #         memory: 128M
+  #   logging:
+  #     driver: json-file
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
+  #   networks:
+  #     - mcp-network
 
 volumes:
   db-data:
