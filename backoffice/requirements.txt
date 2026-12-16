@@ -3,3 +3,4 @@ Flask-SQLAlchemy
 PyMySQL
 argon2-cffi
 python-dotenv
+requests
