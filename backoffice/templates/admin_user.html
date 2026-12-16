@@ -41,12 +41,12 @@
             <section class="summary">
                 <div class="summary-card">
                     <h3>Total Users</h3>
-                    <p>12</p>
+                    <p>{{ total_users }}</p>
                 </div>
 
                 <div class="summary-card">
                     <h3>Active Users</h3>
-                    <p>To be added later</p>
+                    <p>{{ active_users }}</p>
                 </div>
             </section>
 
@@ -59,7 +59,9 @@
                         <p>View and manage registered users.</p>
                     </div>
 
-                    <button type="button">+ Add User</button>
+                    <a href="{{ url_for('admin.add_user') }}">
+                        <button type="button">+ Add User</button>
+                    </a>
                 </div>
 
                 <div class="table-container">
@@ -75,21 +77,49 @@
                         </thead>
 
                         <tbody>
-                            <tr>
-                                <td>To be added later</td>
-                                <td>To be added later</td>
-                                <td>To be added later</td>
-                                <td><span class="status active-status">To be added later</span></td>
-                                <td><button class="edit-button" type="button">Edit (To be added later)</button></td>
-                            </tr>
+                            {% for user, employee, branch in users %}
+                                <tr>
+                                    <!-- Username -->
+                                    <td>{{ user.name }}</td>
 
-                            <tr>
-                                <td>To be added later</td>
-                                <td>To be added later</td>
-                                <td>To be added later</td>
-                                <td><span class="status active-status">To be added later</span></td>
-                                <td><button class="edit-button" type="button">Edit (To be added later)</button></td>
-                            </tr>
+                                    <!-- Employee role -->
+                                    <td>
+                                        {{ employee.role if employee else 'N/A' }}
+                                    </td>
+
+                                    <!-- Assigned branch -->
+                                    <td>
+                                        {% if branch %}
+                                            {{ branch.address }}, {{ branch.postcode }}
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Account status -->
+                                    <td>
+                                        {% if user.active %}
+                                            <span class="status active-status">Active</span>
+                                        {% else %}
+                                            <span class="status">Inactive</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Actions -->
+                                    <td>
+                                        <a href="{{ url_for('admin.edit_user', user_id=user.user_id) }}">
+                                            <button class="edit-button" type="button">
+                                                Edit
+                                            </button>
+                                        </a>
+                                    </td>
+                                </tr>
+
+                            {% else %}
+                                <tr>
+                                    <td colspan="5">No users found.</td>
+                                </tr>
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>
