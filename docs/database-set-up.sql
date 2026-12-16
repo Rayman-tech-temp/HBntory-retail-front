@@ -1,3 +1,7 @@
+CREATE DATABASE HBntory_retail;
+
+USE HBntory_retail;
+
 CREATE TABLE stock (product_id int UNSIGNED, stock smallint UNSIGNED NOT NULL, branch_id int UNSIGNED, FOREIGN KEY (branch_id) REFERENCES branches(branch_id));
 
 INSERT INTO stock VALUES (3, 100, 0), (3, 50, 2), (27, 100, 2), (48, 49, 1), (48, 98, 0), (23, 700, 1), (100, 598, 0);
