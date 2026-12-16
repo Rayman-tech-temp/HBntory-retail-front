@@ -21,14 +21,29 @@ queryForm.addEventListener("submit", async (event) => {
     responseArea.textContent = "";
     errorMessage.hidden = true;
 
-    console.log("Question submitted!", question);
-
     // Display loading message
     loadingMessage.hidden = false;
 
-    // Display placeholder response
-    responseArea.textContent = `You asked: ${question}`;
+    try {
+        const response = await fetch("http://127.0.0.1:8000/ask", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ question }),
+        });
 
-    // Hide loading message
-    loadingMessage.hidden = true;
+        if (!response.ok) {
+            throw new Error(`AI service returned ${response.status}`);
+        }
+
+        const data = await response.json();
+        responseArea.textContent = data.answer || "No answer was returned.";
+    } catch (error) {
+        console.error(error);
+        errorMessage.textContent = "Unable to contact Herbert right now.";
+        errorMessage.hidden = false;
+    } finally {
+        loadingMessage.hidden = true;
+    }
 });
