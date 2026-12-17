@@ -1,5 +1,5 @@
 import os
-from functools import wraps
+import requests
 
 from flask import (
     Flask,
@@ -8,9 +8,8 @@ from flask import (
     redirect,
     url_for,
     session,
-    g,
-    abort,
-    send_from_directory
+    send_from_directory,
+    g
 )
 
 from config import Config
@@ -18,59 +17,26 @@ from database import db
 from models.user import User
 from models.employee import Employee
 from models.branch import Branch
+from models.stock import Stock
 from security import verify_password
-
+from common_operations import common_bp
+from admin_operations import admin_bp
+from auth import login_required, role_required
+from product_api import get_product
 
 app = Flask(__name__)
 app.config.from_object(Config)
 
 db.init_app(app)
 
+app.register_blueprint(common_bp)
+app.register_blueprint(admin_bp)
+
+
 CLIENT_FOLDER = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "client_web"
 )
-
-
-def login_required(view):
-    @wraps(view)
-    def wrapped_view(*args, **kwargs):
-        user_id = session.get("user_id")
-
-        if user_id is None:
-            return redirect(url_for("login"))
-
-        user = db.session.get(User, user_id)
-
-        if user is None or not user.active:
-            session.clear()
-            return redirect(url_for("login"))
-
-        g.user = user
-
-        return view(*args, **kwargs)
-
-    return wrapped_view
-
-
-def role_required(required_role):
-    def decorator(view):
-        @wraps(view)
-        def wrapped_view(*args, **kwargs):
-            employee = Employee.query.filter_by(
-                user_id=g.user.user_id
-            ).first()
-
-            if employee is None or employee.role != required_role:
-                abort(403)
-
-            g.employee = employee
-
-            return view(*args, **kwargs)
-
-        return wrapped_view
-
-    return decorator
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -137,18 +103,81 @@ def client_assets(filename):
     return send_from_directory(CLIENT_FOLDER, filename)
 
 
-@app.route("/admin/user/dashboard")
+@app.route("/admin/users/dashboard")
 @login_required
 @role_required("admin")
 def admin_dashboard():
-    return render_template("admin_user.html")
+    # Retrieve users and their employee and branch information.
+    users = db.session.query(
+        User,
+        Employee,
+        Branch
+    ).outerjoin(
+        Employee,
+        User.user_id == Employee.user_id
+    ).outerjoin(
+        Branch,
+        Employee.branch_id == Branch.branch_id
+    ).all()
+
+    # Count all registered users.
+    total_users = User.query.count()
+
+    # Count users whose accounts are active.
+    active_users = User.query.filter_by(active=True).count()
+
+    return render_template(
+        "admin_user.html",
+        users=users,
+        total_users=total_users,
+        active_users=active_users
+    )
 
 
 @app.route("/common/users/dashboard")
 @login_required
 @role_required("common")
 def common_dashboard():
-    return render_template("common_user.html")
+    # Get stock records belonging to the employee's assigned branch.
+    stock_items = Stock.query.filter_by(
+        branch_id=g.employee.branch_id
+    ).all()
+
+    # Count products that currently have available stock.
+    products_in_stock = sum(
+        1 for item in stock_items
+        if item.stock > 0
+    )
+
+    # Calculate the total quantity of stock at this branch.
+    total_stock_quantity = sum(
+        item.stock for item in stock_items
+    )
+
+    # Get the employee's assigned branch.
+    branch = db.session.get(Branch, g.employee.branch_id)
+
+    # Retrieve product details from the external Product API.
+    products = {}
+
+    for item in stock_items:
+        try:
+            product = get_product(item.product_id)
+
+            if product is not None:
+                products[item.product_id] = product
+
+        except requests.RequestException as error:
+            print(f"Product API error: {error}")
+
+    return render_template(
+        "common_user.html",
+        stock_items=stock_items,
+        products=products,
+        branch=branch,
+        products_in_stock=products_in_stock,
+        total_stock_quantity=total_stock_quantity
+    )
 
 
 

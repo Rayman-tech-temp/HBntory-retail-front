@@ -207,6 +207,13 @@ th {
     background: #DBEAFE;
 }
 
+/* Input fields */
+
+input[type="password"] {
+    width: 240px;
+    box-sizing: border-box;
+}
+
 /* Mobile layout */
 
 @media (max-width: 700px) {

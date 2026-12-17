@@ -1,20 +1,21 @@
 name: HBntory
 
 services:
-    web-app:
-        build: 
-          context: ./backoffice              # Build the Dockerfile in the current directory
-        ports:
-          - "5000:5000"           # Host Port : Container Port
-        volumes:
-          - .:/code               # BIND MOUNT: Syncs local folder to container (Live Reloading)
-        environment:
-            - FLASK_ENV=development 
-        networks:
-            - backend_network
-        depends_on:
-            db:
-                condition: service_healthy #Wait until MySQL is actually ready
+
+  web-app:
+    build:
+      context: ./backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/backend
+    environment:
+      FLASK_ENV: development
+    networks:
+      - backend_network
+    depends_on:
+      db:
+        condition: service_healthy
 
     db:
       build: 
@@ -34,6 +35,34 @@ services:
         interval: 20s
         timeout: 10s
         retries: 6
+
+  ai-service:
+    build:
+      context: .
+      dockerfile: ai_service/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      OLLAMA_URL: http://host.docker.internal:11434/api/chat
+      MODEL_NAME: qwen3.5:4b
+      CLIENT_ORIGIN: http://127.0.0.1:8080
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 4
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - backend_network
 
 volumes:
   db-data:

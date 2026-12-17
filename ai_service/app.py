@@ -12,7 +12,6 @@ app = FastAPI()
 # client URL in production instead of allowing every origin.
 CLIENT_ORIGIN = os.getenv(
     "CLIENT_ORIGIN",
-    """This is a temp URL for local testing, change to proper URL when deployed."""
     "http://127.0.0.1:8080",
 )
 
@@ -27,6 +26,14 @@ app.add_middleware(
 
 class QuestionRequest(BaseModel):
     question: str
+
+
+@app.get("/health")
+async def health():
+    return {
+        "status": "ok",
+        "service": "ai-service",
+    }
 
 
 @app.post("/ask")
