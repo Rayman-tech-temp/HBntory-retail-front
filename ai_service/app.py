@@ -1,9 +1,9 @@
 import os
 import re
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from ai_service.agent import answer_question
 
 
@@ -27,6 +27,7 @@ app.add_middleware(
 
 class QuestionRequest(BaseModel):
     question: str
+    history: list[dict[str, str]] = Field(default_factory=list)
 
 
 def clean_answer(answer: str) -> str:
@@ -52,7 +53,16 @@ async def health():
 
 @app.post("/ask")
 async def ask(request: QuestionRequest):
-    answer = await answer_question(request.question)
+    try:
+        answer = await answer_question(request.question, request.history)
+    except Exception as error:
+        print(f"AI service error: {error}")
+        raise HTTPException(
+            status_code=503,
+            detail="Herbert is temporarily unavailable. Please try again later.",
+        ) from error
+
     return {
-        "answer": clean_answer(answer),
+        "answer": clean_answer(answer["answer"]),
+        "images": answer["images"],
     }

@@ -36,6 +36,22 @@ function renderMessages() {
         content.textContent = message.content;
 
         bubble.append(label, content);
+
+        if (message.role === "assistant" && message.images?.length) {
+            const imageList = document.createElement("div");
+            imageList.className = "product-thumbnails";
+
+            message.images.forEach((imageUrl) => {
+                const image = document.createElement("img");
+                image.src = imageUrl;
+                image.alt = "Product thumbnail";
+                image.loading = "lazy";
+                imageList.appendChild(image);
+            });
+
+            bubble.appendChild(imageList);
+        }
+
         chatHistory.appendChild(bubble);
     });
 
@@ -80,7 +96,13 @@ queryForm.addEventListener("submit", async (event) => {
             headers: {
                 "Content-Type": "application/json",
             },
-            body: JSON.stringify({ question }),
+            body: JSON.stringify({
+                question,
+                history: messages.slice(0, -1).slice(-10).map((message) => ({
+                    role: message.role,
+                    content: message.content,
+                })),
+            }),
         });
 
         if (!response.ok) {
@@ -91,6 +113,7 @@ queryForm.addEventListener("submit", async (event) => {
         messages.push({
             role: "assistant",
             content: formatAnswer(data.answer || "No answer was returned."),
+            images: Array.isArray(data.images) ? data.images : [],
         });
         renderMessages();
     } catch (error) {

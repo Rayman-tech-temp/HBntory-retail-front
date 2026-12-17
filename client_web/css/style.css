@@ -234,6 +234,21 @@ button:focus-visible {
     border-bottom-left-radius: 5px;
 }
 
+.product-thumbnails {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.product-thumbnails img {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    background: white;
+}
+
 /* Loading and error messages */
 
 #loading {
