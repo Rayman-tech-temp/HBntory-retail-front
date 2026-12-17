@@ -1,9 +1,11 @@
 // Retrieve the HTML elements
 const queryForm = document.getElementById("query-form");
 const questionInput = document.getElementById("question");
-const responseArea = document.getElementById("response");
+const chatHistory = document.getElementById("chat-history");
 const loadingMessage = document.getElementById("loading");
 const errorMessage = document.getElementById("error");
+
+const messages = [];
 
 function formatAnswer(answer) {
     return answer
@@ -19,6 +21,34 @@ function formatAnswer(answer) {
         .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
 }
 
+function renderMessages() {
+    chatHistory.replaceChildren();
+
+    messages.forEach((message) => {
+        const bubble = document.createElement("div");
+        bubble.className = `chat-message ${message.role}`;
+
+        const label = document.createElement("span");
+        label.className = "message-label";
+        label.textContent = message.role === "user" ? "You" : "Herbert";
+
+        const content = document.createElement("p");
+        content.textContent = message.content;
+
+        bubble.append(label, content);
+        chatHistory.appendChild(bubble);
+    });
+
+    chatHistory.scrollTop = chatHistory.scrollHeight;
+}
+
+questionInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        queryForm.requestSubmit();
+    }
+});
+
 queryForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -32,8 +62,14 @@ queryForm.addEventListener("submit", async (event) => {
     }
 
     // Clear previous messages
-    responseArea.textContent = "";
     errorMessage.hidden = true;
+
+    messages.push({
+        role: "user",
+        content: question,
+    });
+    questionInput.value = "";
+    renderMessages();
 
     // Display loading message
     loadingMessage.hidden = false;
@@ -52,9 +88,11 @@ queryForm.addEventListener("submit", async (event) => {
         }
 
         const data = await response.json();
-        responseArea.textContent = formatAnswer(
-            data.answer || "No answer was returned."
-        );
+        messages.push({
+            role: "assistant",
+            content: formatAnswer(data.answer || "No answer was returned."),
+        });
+        renderMessages();
     } catch (error) {
         console.error(error);
         errorMessage.textContent = "Unable to contact Herbert right now.";

@@ -21,24 +21,29 @@
             <a href="/login" class="staff-login">Staff Login</a>
         </header>
 
-        <section class="search-card">
-            <h2>How can we help you?</h2>
-            <p>Ask us about products and stock availability across our branches.</p>
+        <section class="chat-card" aria-live="polite">
+            <div class="chat-header">
+                <div class="herbert-avatar">H</div>
+                <div>
+                    <h2>Herbert</h2>
+                    <p>Product &amp; Inventory Assistant</p>
+                </div>
+                <span class="online-status">Online</span>
+            </div>
 
-            <form id="query-form">
+            <div id="chat-history">
+                <p class="empty-chat">Your conversation with Herbert will appear here.</p>
+            </div>
+
+            <form id="query-form" class="message-composer">
                 <textarea
                     id="question"
-                    placeholder="e.g. Which branch has stock of product X?"
+                    placeholder="Message Herbert..."
                     required
+                    rows="1"
                 ></textarea>
-
-                <button type="submit">Ask Question</button>
+                <button type="submit" aria-label="Send message">Send</button>
             </form>
-        </section>
-
-        <section class="response-card" aria-live="polite">
-            <h3>Response</h3>
-            <p id="response">Your answer will appear here.</p>
         </section>
 
         <p id="loading" hidden>Processing your question...</p>
@@ -50,7 +55,7 @@
 
     </main>
 
-    <script src="/js/client.js"></script>
+    <script src="/js/client.js?v=2"></script>
 
 </body>
 </html>
