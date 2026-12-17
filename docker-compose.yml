@@ -4,11 +4,11 @@ services:
 
   web-app:
     build:
-      context: ./backend
+      context: ./backoffice
     ports:
       - "5000:5000"
     volumes:
-      - .:/backend
+      - .:/backoffice
     environment:
       FLASK_ENV: development
     networks:
