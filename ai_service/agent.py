@@ -16,36 +16,40 @@ async def answer_question(question: str) -> str:
         }
     ]
     tools = await get_ollama_tools()
-    response = await ask_model(
-        messages,
-        tools=tools,
-    )
+    max_tool_rounds = 5
 
-    message = response["message"]
-    tool_calls = message.get("tool_calls", [])
-    if not tool_calls:
-        return message["content"]
+    for _ in range(max_tool_rounds):
+        response = await ask_model(
+            messages,
+            tools=tools,
+        )
 
-    tool_call = tool_calls[0]
+        message = response["message"]
+        tool_calls = message.get("tool_calls", [])
 
-    tool_name = tool_call["function"]["name"]
-    arguments = tool_call["function"]["arguments"]
+        if not tool_calls:
+            return message.get("content", "")
 
-    tool_result = await call_mcp_tool(
-        tool_name,
-        arguments,
-    )
+        messages.append(message)
 
-    messages.append(message)
-    messages.append(
-        {
-            "role": "tool",
-            "content": json.dumps(tool_result),
-        }
-    )
+        for tool_call in tool_calls:
+            function = tool_call["function"]
+            tool_name = function["name"]
+            arguments = function.get("arguments", {})
 
-    final_response = await ask_model(
-        messages,
-        tools=tools,
-    )
-    return final_response["message"]["content"]
+            if isinstance(arguments, str):
+                arguments = json.loads(arguments)
+
+            tool_result = await call_mcp_tool(
+                tool_name,
+                arguments,
+            )
+
+            messages.append(
+                {
+                    "role": "tool",
+                    "content": json.dumps(tool_result),
+                }
+            )
+
+    return "I was unable to complete the request using the available tools."

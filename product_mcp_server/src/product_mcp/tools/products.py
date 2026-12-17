@@ -1,4 +1,3 @@
-from attr import field
 from product_mcp.clients.product_api import ProductAPI
 from typing import Any
 import httpx
