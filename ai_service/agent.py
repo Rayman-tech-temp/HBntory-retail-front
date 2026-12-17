@@ -40,10 +40,18 @@ async def answer_question(question: str) -> str:
             if isinstance(arguments, str):
                 arguments = json.loads(arguments)
 
-            tool_result = await call_mcp_tool(
-                tool_name,
-                arguments,
-            )
+            try:
+                tool_result = await call_mcp_tool(
+                    tool_name,
+                    arguments,
+                )
+            except Exception:
+                tool_result = {
+                    "error": (
+                        "The requested inventory information is temporarily "
+                        "unavailable. Please try again later."
+                    )
+                }
 
             messages.append(
                 {
