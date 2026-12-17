@@ -4,19 +4,47 @@ from ai_service.prompts import SYSTEM_PROMPT
 import json
 
 
-async def answer_question(question: str) -> str:
+def collect_thumbnails(value) -> list[str]:
+    """Find product thumbnail URLs in MCP tool results."""
+    thumbnails = []
+
+    if isinstance(value, dict):
+        thumbnail = value.get("thumbnail")
+        if isinstance(thumbnail, str) and thumbnail.startswith(("http://", "https://")):
+            thumbnails.append(thumbnail)
+        for child in value.values():
+            thumbnails.extend(collect_thumbnails(child))
+    elif isinstance(value, list):
+        for child in value:
+            thumbnails.extend(collect_thumbnails(child))
+
+    return list(dict.fromkeys(thumbnails))
+
+
+async def answer_question(
+    question: str,
+    history: list[dict[str, str]] | None = None,
+) -> dict:
+    recent_history = [
+        {
+            "role": message["role"],
+            "content": message["content"],
+        }
+        for message in (history or [])
+        if message.get("role") in {"user", "assistant"}
+        and isinstance(message.get("content"), str)
+    ][-10:]
     messages = [
         {
             "role": "system",
             "content": SYSTEM_PROMPT,
         },
-        {
-            "role": "user",
-            "content": question,
-        }
+        *recent_history,
+        {"role": "user", "content": question},
     ]
     tools = await get_ollama_tools()
     max_tool_rounds = 5
+    thumbnails = []
 
     for _ in range(max_tool_rounds):
         response = await ask_model(
@@ -28,7 +56,10 @@ async def answer_question(question: str) -> str:
         tool_calls = message.get("tool_calls", [])
 
         if not tool_calls:
-            return message.get("content", "")
+            return {
+                "answer": message.get("content", ""),
+                "images": thumbnails,
+            }
 
         messages.append(message)
 
@@ -60,4 +91,10 @@ async def answer_question(question: str) -> str:
                 }
             )
 
-    return "I was unable to complete the request using the available tools."
+            thumbnails.extend(collect_thumbnails(tool_result))
+            thumbnails = list(dict.fromkeys(thumbnails))
+
+    return {
+        "answer": "I was unable to complete the request using the available tools.",
+        "images": thumbnails,
+    }

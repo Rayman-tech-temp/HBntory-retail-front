@@ -3,7 +3,7 @@ import re
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from ai_service.agent import answer_question
 
 
@@ -27,6 +27,7 @@ app.add_middleware(
 
 class QuestionRequest(BaseModel):
     question: str
+    history: list[dict[str, str]] = Field(default_factory=list)
 
 
 def clean_answer(answer: str) -> str:
@@ -53,7 +54,7 @@ async def health():
 @app.post("/ask")
 async def ask(request: QuestionRequest):
     try:
-        answer = await answer_question(request.question)
+        answer = await answer_question(request.question, request.history)
     except Exception as error:
         print(f"AI service error: {error}")
         raise HTTPException(
@@ -62,5 +63,6 @@ async def ask(request: QuestionRequest):
         ) from error
 
     return {
-        "answer": clean_answer(answer),
+        "answer": clean_answer(answer["answer"]),
+        "images": answer["images"],
     }

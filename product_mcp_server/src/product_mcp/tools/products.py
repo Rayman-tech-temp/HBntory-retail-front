@@ -13,7 +13,10 @@ PRODUCT_FIELDS = (
     "brand",
     "sku",
     "availabilityStatus",
+    "thumbnail",
 )
+
+LIST_PRODUCT_FIELDS = PRODUCT_FIELDS[:-1]
 
 
 async def list_products() -> list[dict[str, Any]]:
@@ -22,7 +25,7 @@ async def list_products() -> list[dict[str, Any]]:
     return [
         {
             field: product.get(field)
-            for field in PRODUCT_FIELDS
+            for field in LIST_PRODUCT_FIELDS
         }
         for product in result["products"]
     ]
