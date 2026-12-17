@@ -5,6 +5,20 @@ const responseArea = document.getElementById("response");
 const loadingMessage = document.getElementById("loading");
 const errorMessage = document.getElementById("error");
 
+function formatAnswer(answer) {
+    return answer
+        .replace(/\\/g, "")
+        .replace(/\*\*(.*?)\*\*/g, "$1")
+        .replace(/__(.*?)__/g, "$1")
+        .replace(/\*([^*\n]+)\*/g, "$1")
+        .replace(/_([^_\n]+)_/g, "$1")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/^\s*#{1,6}\s+/gm, "")
+        .replace(/\s+\*\s+/g, "\n• ")
+        .replace(/^\s*(?:[-*+] |\d+\. )/gm, "• ")
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+}
+
 queryForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -38,7 +52,9 @@ queryForm.addEventListener("submit", async (event) => {
         }
 
         const data = await response.json();
-        responseArea.textContent = data.answer || "No answer was returned.";
+        responseArea.textContent = formatAnswer(
+            data.answer || "No answer was returned."
+        );
     } catch (error) {
         console.error(error);
         errorMessage.textContent = "Unable to contact Herbert right now.";

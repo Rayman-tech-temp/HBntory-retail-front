@@ -139,6 +139,7 @@ button:focus-visible {
     color: #64748B;
     font-size: 14px;
     line-height: 1.6;
+    white-space: pre-wrap;
 }
 
 /* Loading and error messages */
