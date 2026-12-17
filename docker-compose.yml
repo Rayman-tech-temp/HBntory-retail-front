@@ -17,24 +17,24 @@ services:
       db:
         condition: service_healthy
 
-    db:
-      build: 
-        context: .
-      image: mysql:latest
-      environment:
-        MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-        MYSQL_DATABASE: ${MYSQL_DATABASE}
-      volumes: [db-data:/var/lib/postgresql/data]
-      networks:
-        - backend_network
-      ports:
-        - "3306:3306"
-      restart: unless-stopped
-      healthcheck:
-        test: ["CMD-SHELL", "mysqladmin ping -h localhost"]
-        interval: 20s
-        timeout: 10s
-        retries: 6
+  db:
+    build: 
+      context: .
+    image: mysql:latest
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: HBntory_retail 
+    volumes: [db-data:/var/lib/postgresql/data]
+    networks:
+      - backend_network
+    ports:
+      - "3306:3306"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost"]
+      interval: 20s
+      timeout: 10s
+      retries: 6
 
   ai-service:
     build:

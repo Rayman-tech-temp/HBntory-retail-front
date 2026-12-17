@@ -1,4 +1,5 @@
 import os
+import re
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -28,6 +29,19 @@ class QuestionRequest(BaseModel):
     question: str
 
 
+def clean_answer(answer: str) -> str:
+    """Convert the model's basic Markdown output into readable plain text."""
+    answer = answer.replace("\\", "")
+    answer = re.sub(r"\*\*(.*?)\*\*", r"\1", answer)
+    answer = re.sub(r"__(.*?)__", r"\1", answer)
+    answer = re.sub(r"\*([^*\n]+)\*", r"\1", answer)
+    answer = re.sub(r"^\s*#{1,6}\s+", "", answer, flags=re.MULTILINE)
+    answer = re.sub(r"\s+\*\s+", "\n• ", answer)
+    answer = re.sub(r"^\s*(?:[-*+] |\d+\. )", "• ", answer, flags=re.MULTILINE)
+    answer = answer.replace("*", "")
+    return answer.strip()
+
+
 @app.get("/health")
 async def health():
     return {
@@ -40,5 +54,5 @@ async def health():
 async def ask(request: QuestionRequest):
     answer = await answer_question(request.question)
     return {
-        "answer": answer,
+        "answer": clean_answer(answer),
     }
