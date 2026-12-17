@@ -3,7 +3,7 @@ name: HBntory
 services:
     web-app:
         build: 
-          context: .              # Build the Dockerfile in the current directory
+          context: ./backoffice              # Build the Dockerfile in the current directory
         ports:
           - "5000:5000"           # Host Port : Container Port
         volumes:
@@ -16,50 +16,24 @@ services:
             db:
                 condition: service_healthy #Wait until MySQL is actually ready
 
-  db:
-    image: mysql:latest
-    env_file:
-      - .env
-    volumes: [db-data:/var/lib/postgresql/data]
-    networks:
-      - backend_network
-    ports:
-      - "3306:3306"
-    restart: unless-stopped
-    healthcheck:
+    db:
+      build: 
+        context: .
+      image: mysql:latest
+      environment:
+        MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+        MYSQL_DATABASE: ${MYSQL_DATABASE}
+      volumes: [db-data:/var/lib/postgresql/data]
+      networks:
+        - backend_network
+      ports:
+        - "3306:3306"
+      restart: unless-stopped
+      healthcheck:
         test: ["CMD-SHELL", "mysqladmin ping -h localhost"]
         interval: 20s
         timeout: 10s
         retries: 6
-
-#PLACE HOLDER of MCP Attributes Docker YaML file provides a container
-  mcp-server:
-    build:
-    context : .
-        dockerfile
-    ports:
-    environment:
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
-      interval: 30s
-      timeout: 10s
-      retries: 4
-      start_period: 40s
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 512M
-        reservations:
-          cpus: '0.25'
-          memory: 128M
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    networks:
-      - mcp-network
 
 volumes:
   db-data:
