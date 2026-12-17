@@ -49,7 +49,7 @@ python -m uvicorn ai_service.app:app --reload --port 8000
 
 Terminal 3: start the public webpage:
 ***
-cd /Users/caledawson/Documents/playground/HBntory/HBntory-retail-front/client_web
+cd HBntory-retail-front/client_web
 
 python3 -m http.server 8080
 ***
