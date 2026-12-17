@@ -16,6 +16,9 @@ async def ask_model(messages: list[dict], tools: list[dict] | None = None,) -> d
         "messages": messages,
         "think": False,
         "stream": False,
+        "options": {
+            "temperature": 0,
+        },
     }
 
     if tools:
