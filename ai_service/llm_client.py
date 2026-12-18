@@ -5,7 +5,7 @@ import httpx
 
 OLLAMA_URL = os.getenv(
     "OLLAMA_URL",
-    "http://localhost:11434/api/chat",
+    "http://host.docker.internal:11434/api/chat",
 )
 MODEL_NAME = os.getenv("MODEL_NAME", "qwen3.5:4b")
 
@@ -18,6 +18,7 @@ async def ask_model(messages: list[dict], tools: list[dict] | None = None,) -> d
         "stream": False,
         "options": {
             "temperature": 0,
+            "num_ctx": 16384,
         },
     }
 

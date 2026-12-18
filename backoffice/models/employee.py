@@ -1,25 +1,27 @@
+from sqlalchemy.dialects.mysql import INTEGER, TINYTEXT
+
 from database import db
 
 
-class Employee(db.Model):
-    __tablename__ = "employees"
+employees_table = db.Table(
+    "employees",
+    db.metadata,
 
-    employee_id = db.Column(db.Integer, primary_key=True)
+    db.Column(
+        "user_id",
+        INTEGER(unsigned=True),
+        db.ForeignKey("users.user_id")
+    ),
 
-    user_id = db.Column(
-        db.Integer,
-        db.ForeignKey("users.user_id"),
-        unique=True,
+    db.Column(
+        "branch_id",
+        INTEGER(unsigned=True),
+        db.ForeignKey("branches.branch_id")
+    ),
+
+    db.Column(
+        "role",
+        TINYTEXT,
         nullable=False
     )
-
-    branch_id = db.Column(
-        db.Integer,
-        db.ForeignKey("branches.branch_id"),
-        nullable=True
-    )
-
-    role = db.Column(
-        db.String(20),
-        nullable=False
-    )
+)

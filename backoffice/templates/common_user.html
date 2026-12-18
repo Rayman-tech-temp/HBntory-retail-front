@@ -38,7 +38,7 @@
             <section class="branch-card">
                 <h3>Assigned Branch</h3>
                 <p>
-                    {{ branch.address }}, {{ branch.postcode }}
+                    {{ branch.address }}, {{ branch.post_code }}
                 </p>
             </section>
 
@@ -166,11 +166,11 @@
                         </thead>
 
                         <tbody>
-                            {% for item in stock_items %}
-                                {% set product = products.get(item.product_id) %}
+                           {% for item in stock_items %}
+                                {% set product = products.get(item["product_id"]) %}
 
                                 <tr>
-                                    <td>{{ item.product_id }}</td>
+                                    <td>{{ item["product_id"] }}</td>
 
                                     <td>
                                         {% if product %}
@@ -204,7 +204,7 @@
                                         {% endif %}
                                     </td>
 
-                                    <td>{{ item.stock }}</td>
+                                    <td>{{ item["stock"] }}</td>
                                 </tr>
 
                             {% else %}

@@ -15,9 +15,10 @@ from flask import (
 from config import Config
 from database import db
 from models.user import User
-from models.employee import Employee
+from models.employee import employees_table
 from models.branch import Branch
-from models.stock import Stock
+from sqlalchemy import select
+from models.stock import stock_table
 from security import verify_password
 from common_operations import common_bp
 from admin_operations import admin_bp
@@ -53,15 +54,17 @@ def login():
                 error="Invalid username or password."
             )
 
-        if not verify_password(user.password_hash, password):
+        if not verify_password(user.password, password):
             return render_template(
                 "login.html",
                 error="Invalid username or password."
             )
 
-        employee = Employee.query.filter_by(
-            user_id=user.user_id
-        ).first()
+        employee = db.session.execute(
+            employees_table.select().where(
+                employees_table.c.user_id == user.user_id
+            )
+        ).mappings().first()
 
         if employee is None:
             return render_template(
@@ -72,10 +75,10 @@ def login():
         session.clear()
         session["user_id"] = user.user_id
 
-        if employee.role == "admin":
+        if employee["role"] == "Admin":
             return redirect(url_for("admin_dashboard"))
 
-        elif employee.role == "common":
+        elif employee["role"] == "common user":
             return redirect(url_for("common_dashboard"))
 
         session.clear()
@@ -105,20 +108,40 @@ def client_assets(filename):
 
 @app.route("/admin/users/dashboard")
 @login_required
-@role_required("admin")
+@role_required("Admin")
 def admin_dashboard():
     # Retrieve users and their employee and branch information.
-    users = db.session.query(
-        User,
-        Employee,
-        Branch
-    ).outerjoin(
-        Employee,
-        User.user_id == Employee.user_id
-    ).outerjoin(
-        Branch,
-        Employee.branch_id == Branch.branch_id
+    results = db.session.execute(
+        select(
+            User,
+            employees_table.c.user_id,
+            employees_table.c.branch_id,
+            employees_table.c.role,
+            Branch
+        ).select_from(
+            User
+        ).outerjoin(
+            employees_table,
+            User.user_id == employees_table.c.user_id
+        ).outerjoin(
+            Branch,
+            employees_table.c.branch_id == Branch.branch_id
+        )
     ).all()
+
+    users = []
+
+    for row in results:
+        employee = None
+
+        if row[1] is not None:
+            employee = {
+                "user_id": row[1],
+                "branch_id": row[2],
+                "role": row[3]
+            }
+
+        users.append((row[0], employee, row[4]))
 
     # Count all registered users.
     total_users = User.query.count()
@@ -136,36 +159,38 @@ def admin_dashboard():
 
 @app.route("/common/users/dashboard")
 @login_required
-@role_required("common")
+@role_required("common user")
 def common_dashboard():
     # Get stock records belonging to the employee's assigned branch.
-    stock_items = Stock.query.filter_by(
-        branch_id=g.employee.branch_id
-    ).all()
+    stock_items = db.session.execute(
+        stock_table.select().where(
+            stock_table.c.branch_id == g.employee["branch_id"]
+        )
+    ).mappings().all()
 
     # Count products that currently have available stock.
     products_in_stock = sum(
         1 for item in stock_items
-        if item.stock > 0
+        if item["stock"] > 0
     )
 
     # Calculate the total quantity of stock at this branch.
     total_stock_quantity = sum(
-        item.stock for item in stock_items
+        item["stock"] for item in stock_items
     )
 
     # Get the employee's assigned branch.
-    branch = db.session.get(Branch, g.employee.branch_id)
+    branch = db.session.get(Branch, g.employee["branch_id"])
 
     # Retrieve product details from the external Product API.
     products = {}
 
     for item in stock_items:
         try:
-            product = get_product(item.product_id)
+            product = get_product(item["product_id"])
 
             if product is not None:
-                products[item.product_id] = product
+                products[item["product_id"]] = product
 
         except requests.RequestException as error:
             print(f"Product API error: {error}")
@@ -182,4 +207,4 @@ def common_dashboard():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)

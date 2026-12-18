@@ -40,7 +40,7 @@
                         >
                     </div>
 
-                    {% if employee and employee.role == "common" %}
+                    {% if employee and employee["role"] == "common user" %}
                     <div>
                         <label for="branch_id">Assigned Branch</label>
 
@@ -50,7 +50,7 @@
                             {% for branch in branches %}
                                 <option
                                     value="{{ branch.branch_id }}"
-                                    {% if employee.branch_id == branch.branch_id %}selected{% endif %}
+                                    {% if employee["branch_id"] == branch.branch_id %}selected{% endif %}
                                 >
                                     {{ branch.address }}, {{ branch.postcode }}
                                 </option>

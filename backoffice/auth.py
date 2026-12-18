@@ -4,7 +4,7 @@ from flask import session, redirect, url_for, g, abort
 
 from database import db
 from models.user import User
-from models.employee import Employee
+from models.employee import employees_table
 
 
 """identifies the authenticated user and checks if the user is active. If not, it redirects to the login page."""
@@ -33,11 +33,13 @@ def role_required(required_role):
     def decorator(view):
         @wraps(view)
         def wrapped_view(*args, **kwargs):
-            employee = Employee.query.filter_by(
-                user_id=g.user.user_id
-            ).first()
+            employee = db.session.execute(
+                employees_table.select().where(
+                    employees_table.c.user_id == g.user.user_id
+                )
+            ).mappings().first()
 
-            if employee is None or employee.role != required_role:
+            if employee is None or employee["role"] != required_role:
                 abort(403)
 
             """Makes the authenticated employee record available to the route"""
