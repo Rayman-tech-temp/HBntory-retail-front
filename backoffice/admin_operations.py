@@ -1,3 +1,4 @@
+
 from flask import Blueprint, render_template, request, redirect, url_for
 
 from sqlalchemy.exc import IntegrityError
@@ -5,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from auth import login_required, role_required
 from database import db
 from models.user import User
-from models.employee import Employee
+from models.employee import employees_table
 from models.branch import Branch
 from security import hash_password
 
@@ -20,7 +21,7 @@ admin_bp = Blueprint(
 
 @admin_bp.route("/users/add", methods=["GET", "POST"])
 @login_required
-@role_required("admin")
+@role_required("Admin")
 def add_user():
     branches = Branch.query.all()
     error = None
@@ -47,20 +48,21 @@ def add_user():
             try:
                 user = User(
                     name=username,
-                    password_hash=hash_password(password),
+                    password=hash_password(password),
                     active=True
                 )
 
                 db.session.add(user)
                 db.session.flush()
 
-                employee = Employee(
-                    user_id=user.user_id,
-                    branch_id=branch.branch_id,
-                    role="common"
+                db.session.execute(
+                    employees_table.insert().values(
+                        user_id=user.user_id,
+                        branch_id=branch.branch_id,
+                        role="common user"
+                    )
                 )
 
-                db.session.add(employee)
                 db.session.commit()
 
                 return redirect(url_for("admin_dashboard"))
@@ -78,16 +80,18 @@ def add_user():
 
 @admin_bp.route("/users/edit/<int:user_id>", methods=["GET", "POST"])
 @login_required
-@role_required("admin")
+@role_required("Admin")
 def edit_user(user_id):
     user = db.session.get(User, user_id)
 
     if user is None:
         return redirect(url_for("admin_dashboard"))
 
-    employee = Employee.query.filter_by(
-        user_id=user.user_id
-    ).first()
+    employee = db.session.execute(
+        employees_table.select().where(
+            employees_table.c.user_id == user.user_id
+        )
+    ).mappings().first()
 
     branches = Branch.query.all()
     error = None
@@ -105,7 +109,7 @@ def edit_user(user_id):
             error = "Please select a valid account status."
 
         # Validate branch assignment for Common Users.
-        elif employee.role == "common":
+        elif employee["role"] == "common user":
             branch_id = request.form.get("branch_id")
             branch = db.session.get(Branch, branch_id)
 
@@ -113,14 +117,20 @@ def edit_user(user_id):
                 error = "Please select a valid branch."
 
             else:
-                employee.branch_id = branch.branch_id
+                db.session.execute(
+                    employees_table.update().where(
+                        employees_table.c.user_id == user.user_id
+                    ).values(
+                        branch_id=branch.branch_id
+                    )
+                )
 
         if error is None:
             user.active = (active == "1")
 
             # Update the password only if a new one was entered.
             if password:
-                user.password_hash = hash_password(password)
+                user.password = hash_password(password)
 
             db.session.commit()
 

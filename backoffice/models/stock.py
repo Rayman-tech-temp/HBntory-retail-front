@@ -1,35 +1,32 @@
+
+from sqlalchemy.dialects.mysql import INTEGER, SMALLINT, TIMESTAMP
+
 from database import db
 
 
-class Stock(db.Model):
-    __tablename__ = "stock"
+stock_table = db.Table(
+    "stock",
+    db.metadata,
 
-    __table_args__ = (
-        db.CheckConstraint(
-            "stock >= 0",
-            name="check_stock_non_negative"
-        ),
-    )
+    db.Column(
+        "product_id",
+        INTEGER(unsigned=True)
+    ),
 
-    product_id = db.Column(
-        db.Integer,
-        primary_key=True
-    )
-
-    branch_id = db.Column(
-        db.Integer,
-        db.ForeignKey("branches.branch_id"),
-        primary_key=True,
+    db.Column(
+        "stock",
+        SMALLINT(unsigned=True),
         nullable=False
-    )
+    ),
 
-    stock = db.Column(
-        db.Integer,
-        nullable=False,
-        default=0
-    )
+    db.Column(
+        "branch_id",
+        INTEGER(unsigned=True),
+        db.ForeignKey("branches.branch_id")
+    ),
 
-    last_updated = db.Column(
-        db.DateTime,
-        nullable=False
+    db.Column(
+        "last_updated",
+        TIMESTAMP
     )
+)

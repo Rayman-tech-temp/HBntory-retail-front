@@ -8,23 +8,32 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      - .:/backoffice
+      - ./backoffice:/app
+      - ./client_web:/client_web:ro
     environment:
       FLASK_ENV: development
+      SECRET_KEY: ${SECRET_KEY}
+      DATABASE_URL: ${DATABASE_URL}
     networks:
       - backend_network
     depends_on:
       db:
         condition: service_healthy
 
+  client-web:
+    build:
+      context: ./client_web
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
   db:
-    build: 
-      context: .
-    image: mysql:latest
+    image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: HBntory_retail 
-    volumes: [db-data:/var/lib/postgresql/data]
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+    volumes:
+      - db-data:/var/lib/mysql
     networks:
       - backend_network
     ports:

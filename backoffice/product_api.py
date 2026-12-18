@@ -29,8 +29,3 @@ def get_product(product_id):
             return None
 
         raise
-
-
-if __name__ == "__main__":
-    product = get_product(999999)
-    print(product)
