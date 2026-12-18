@@ -1,5 +1,3 @@
-CREATE DATABASE HBntory_retail;
-
 USE HBntory_retail;
 
 
