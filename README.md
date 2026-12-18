@@ -60,6 +60,16 @@ ollama serve
 
 Use separate terminals.
 
+For a local showcase without Docker or MySQL, enable the in-memory branch
+database before starting the AI service:
+
+```bash
+export USE_MOCK_DATABASE=true
+```
+
+This provides predictable branch and stock data for demonstrations. It does
+not persist changes and should not be used as the production database.
+
 ### AI service
 
 ```bash

@@ -1,9 +1,15 @@
 from typing import Any
 
-from product_mcp.clients.database import DatabaseClient
+import os
+
+from product_mcp.clients.database import DatabaseClient, MockDatabaseClient
 
 
-database = DatabaseClient()
+database = (
+    MockDatabaseClient()
+    if os.getenv("USE_MOCK_DATABASE", "false").lower() == "true"
+    else DatabaseClient()
+)
 
 
 async def list_branches() -> list[dict[str, Any]]:
